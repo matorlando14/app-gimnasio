@@ -1,0 +1,45 @@
+name: GimnasioApp
+options:
+  bundleIdPrefix: com.matias.gimnasio
+
+targets:
+  GimnasioApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - App
+      - Models
+      - Managers
+      - Helpers
+      - Views
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: "Gimnasio"
+        CFBundleIdentifier: "com.matias.gimnasio.GimnasioApp"
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSUserNotificationsUsageDescription: "Se requiere permiso para avisarte cuando finalice el tiempo de descanso entre series."
+    scheme:
+      environmentVariables: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.matias.gimnasio.GimnasioApp
+        PRODUCT_NAME: GimnasioApp
+        SWIFT_VERSION: "5.9"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGN_STYLE: "Manual"
+        PROVISIONING_PROFILE_SPECIFIER: ""
+        DEVELOPMENT_TEAM: ""
+
+schemes:
+  GimnasioApp:
+    build:
+      targets:
+        GimnasioApp: all
