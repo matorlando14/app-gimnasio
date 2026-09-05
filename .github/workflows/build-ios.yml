@@ -89,3 +89,18 @@ jobs:
           name: GimnasioApp-Instalador-iOS
           path: ios/GimnasioApp/GimnasioApp.ipa
           retention-days: 30
+
+      - name: Publicar Release directa en GitHub (.IPA)
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "GimnasioApp v1.0.0 (.IPA)"
+          body: |
+            ### 🏋️‍♂️ GimnasioApp v1.0.0 - Instalador iOS
+            Descargá directamente el archivo `GimnasioApp.ipa` para instalarlo en tu iPhone con AltStore, Sideloadly, TrollStore o Xcode.
+          files: ios/GimnasioApp/GimnasioApp.ipa
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
