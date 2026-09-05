@@ -5,6 +5,7 @@ struct EntrenamientoManager {
     @MainActor
     static func repetirUltimoEntrenamiento(
         de division: DivisionMuscular,
+        fecha: Date = Date(),
         context: ModelContext
     ) -> Entrenamiento? {
         // 1. Buscamos el último entrenamiento COMPLETADO de esa división
@@ -21,8 +22,8 @@ struct EntrenamientoManager {
             return nil // No hay historial previo de esta división
         }
         
-        // 2. Creamos la NUEVA sesión para hoy
-        let nuevaSesion = Entrenamiento(division: division)
+        // 2. Creamos la NUEVA sesión
+        let nuevaSesion = Entrenamiento(division: division, fechaInicio: fecha)
         context.insert(nuevaSesion)
         
         // 3. Iteramos ordenadamente sobre los ejercicios de la sesión vieja

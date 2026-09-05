@@ -8,11 +8,40 @@ struct SeleccionDivisionView: View {
     // Traemos el historial para detectar si hay rutinas previas de cada división
     @Query private var historial: [Entrenamiento]
     
+    @State private var usarFechaPersonalizada: Bool = false
+    @State private var fechaPersonalizada: Date = Date()
+    
     var onIniciarEntrenamiento: ((Entrenamiento) -> Void)? = nil
     
     var body: some View {
         NavigationStack {
             List {
+                // MARK: - Selección de Fecha (Para cargar sesiones pasadas)
+                Section {
+                    Toggle(isOn: $usarFechaPersonalizada.animation()) {
+                        Label("Cargar sesión pasada / Otra fecha", systemImage: "calendar.badge.clock")
+                            .foregroundColor(.primary)
+                    }
+                    
+                    if usarFechaPersonalizada {
+                        DatePicker(
+                            "Fecha y hora",
+                            selection: $fechaPersonalizada,
+                            in: ...Date(),
+                            displayedComponents: [.date, .hourAndMinute]
+                        )
+                        .datePickerStyle(.compact)
+                    }
+                } header: {
+                    Text("Momento de la sesión")
+                } footer: {
+                    if usarFechaPersonalizada {
+                        Text("Esta opción te permite registrar una sesión que ya hiciste en días anteriores sin alterar el cronómetro de hoy.")
+                            .font(.caption)
+                    }
+                }
+                
+                // MARK: - Divisiones de Entrenamiento
                 ForEach(DivisionMuscular.allCases) { division in
                     Section {
                         // Botón 1: Iniciar desde cero
@@ -72,7 +101,8 @@ struct SeleccionDivisionView: View {
     }
     
     private func iniciarEnBlanco(_ division: DivisionMuscular) {
-        let nuevaSesion = Entrenamiento(division: division)
+        let fecha = usarFechaPersonalizada ? fechaPersonalizada : Date()
+        let nuevaSesion = Entrenamiento(division: division, fechaInicio: fecha)
         modelContext.insert(nuevaSesion)
         try? modelContext.save()
         
@@ -81,7 +111,8 @@ struct SeleccionDivisionView: View {
     }
     
     private func copiarUltimo(_ division: DivisionMuscular) {
-        if let nuevaSesion = EntrenamientoManager.repetirUltimoEntrenamiento(de: division, context: modelContext) {
+        let fecha = usarFechaPersonalizada ? fechaPersonalizada : Date()
+        if let nuevaSesion = EntrenamientoManager.repetirUltimoEntrenamiento(de: division, fecha: fecha, context: modelContext) {
             dismiss()
             onIniciarEntrenamiento?(nuevaSesion)
         } else {
