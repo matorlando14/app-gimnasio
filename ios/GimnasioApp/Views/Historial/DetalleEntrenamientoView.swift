@@ -5,8 +5,11 @@ struct DetalleEntrenamientoView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     
-    var entrenamiento: Entrenamiento
+    @Bindable var entrenamiento: Entrenamiento
     var onRepetirSesion: ((Entrenamiento) -> Void)? = nil
+    
+    @State private var mostrarModalEdicion = false
+    @State private var mostrarAlertaEliminar = false
     
     var body: some View {
         ScrollView {
@@ -21,12 +24,43 @@ struct DetalleEntrenamientoView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(entrenamiento.division.rawValue)
                                 .font(.title3.bold())
-                            Text(Formatters.formatoFechaDia(entrenamiento.fechaInicio))
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                            HStack(spacing: 6) {
+                                Text(Formatters.formatoFechaDia(entrenamiento.fechaInicio))
+                                Text("•")
+                                Text(entrenamiento.fechaInicio.formatted(date: .omitted, time: .shortened))
+                            }
+                            .font(.caption)
+                            .foregroundColor(.secondary)
                         }
                         
                         Spacer()
+                        
+                        // Botón de editar rápido
+                        Button(action: { mostrarModalEdicion = true }) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "pencil")
+                                Text("Editar")
+                            }
+                            .font(.caption.bold())
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.blue.opacity(0.12))
+                            .foregroundColor(.blue)
+                            .clipShape(Capsule())
+                        }
+                    }
+                    
+                    if !entrenamiento.notas.isEmpty {
+                        HStack {
+                            Image(systemName: "note.text")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                            Text(entrenamiento.notas)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .italic()
+                            Spacer()
+                        }
                     }
                     
                     Divider()
@@ -113,18 +147,32 @@ struct DetalleEntrenamientoView: View {
                     }
                 }
                 
-                // MARK: - Botón para clonar y repetir esta sesión
-                Button(action: clonarEstaSesion) {
-                    HStack {
-                        Image(systemName: "doc.on.doc.fill")
-                        Text("Repetir esta rutina hoy")
-                            .fontWeight(.bold)
+                // MARK: - Acciones Inferiores
+                VStack(spacing: 12) {
+                    // Botón para clonar y repetir esta sesión
+                    Button(action: clonarEstaSesion) {
+                        HStack {
+                            Image(systemName: "doc.on.doc.fill")
+                            Text("Repetir esta rutina hoy")
+                                .fontWeight(.bold)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.blue)
+                        .foregroundColor(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.blue)
-                    .foregroundColor(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    
+                    // Botón para eliminar
+                    Button(role: .destructive, action: { mostrarAlertaEliminar = true }) {
+                        HStack {
+                            Image(systemName: "trash")
+                            Text("Eliminar este entrenamiento")
+                        }
+                        .font(.subheadline)
+                        .foregroundColor(.red)
+                        .padding(.vertical, 8)
+                    }
                 }
                 .padding(.horizontal)
                 .padding(.top, 8)
@@ -134,6 +182,42 @@ struct DetalleEntrenamientoView: View {
         }
         .navigationTitle("Detalle de Sesión")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Button(action: { mostrarModalEdicion = true }) {
+                        Label("Editar sesión", systemImage: "pencil")
+                    }
+                    
+                    Divider()
+                    
+                    Button(role: .destructive, action: { mostrarAlertaEliminar = true }) {
+                        Label("Eliminar sesión", systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+            }
+        }
+        .sheet(isPresented: $mostrarModalEdicion) {
+            EditarEntrenamientoSheet(entrenamiento: entrenamiento) {
+                dismiss()
+            }
+        }
+        .confirmationDialog(
+            "¿Eliminar entrenamiento?",
+            isPresented: $mostrarAlertaEliminar,
+            titleVisibility: .visible
+        ) {
+            Button("Eliminar definitivamente", role: .destructive) {
+                modelContext.delete(entrenamiento)
+                try? modelContext.save()
+                dismiss()
+            }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Esta acción eliminará el entrenamiento y todos sus datos del historial.")
+        }
     }
     
     private func clonarEstaSesion() {

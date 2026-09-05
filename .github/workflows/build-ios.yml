@@ -94,13 +94,18 @@ jobs:
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: "GimnasioApp v1.0.0 (.IPA)"
+          tag_name: v1.0.1
+          name: "GimnasioApp v1.0.1 (.IPA)"
           body: |
-            ### 🏋️‍♂️ GimnasioApp v1.0.0 - Instalador iOS
-            Descargá directamente el archivo `GimnasioApp.ipa` para instalarlo en tu iPhone con AltStore, Sideloadly, TrollStore o Xcode.
+            ### 🏋️‍♂️ GimnasioApp v1.0.1 - Instalador iOS
+            - ✏️ **Edición de sesiones**: Posibilidad de corregir cualquier entrenamiento pasado (fecha, hora, división, ejercicios, series, pesos y reps).
+            - 🗓️ **Carga de sesiones pasadas**: Selector de fecha y hora personalizada para registrar rutinas históricas.
+            - 🗑️ **Eliminación segura**: Borrado de sesiones desde el detalle con confirmación.
+            
+            Descargá el archivo `GimnasioApp.ipa` para instalarlo en tu iPhone con AltStore, Sideloadly, TrollStore o Xcode.
           files: ios/GimnasioApp/GimnasioApp.ipa
           draft: false
           prerelease: false
+          make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

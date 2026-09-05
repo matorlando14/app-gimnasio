@@ -10,6 +10,7 @@ struct EntrenamientoActivoView: View {
     @State private var mostrarSelectorEjercicios = false
     @State private var mostrarConfirmacionFinalizar = false
     @State private var mostrarConfirmacionDescartar = false
+    @State private var mostrarAjusteFecha = false
     
     // Timer para actualizar en tiempo real el tiempo transcurrido
     @State private var tiempoActual = Date()
@@ -24,6 +25,25 @@ struct EntrenamientoActivoView: View {
         ZStack(alignment: .bottom) {
             ScrollView {
                 VStack(spacing: 20) {
+                    // Si es una sesión con fecha pasada, indicamos la fecha claramente
+                    if !Calendar.current.isDateInToday(entrenamiento.fechaInicio) {
+                        Button(action: { mostrarAjusteFecha = true }) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "calendar")
+                                Text("Sesión del \(Formatters.formatoFechaDia(entrenamiento.fechaInicio))")
+                                    .fontWeight(.medium)
+                                Image(systemName: "pencil")
+                                    .font(.caption2)
+                            }
+                            .font(.caption)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color.orange.opacity(0.15))
+                            .foregroundColor(.orange)
+                            .clipShape(Capsule())
+                        }
+                    }
+                    
                     // MARK: - Barra Resumen de Sesión en Vivo
                     HStack(spacing: 16) {
                         HStack(spacing: 6) {
@@ -57,7 +77,7 @@ struct EntrenamientoActivoView: View {
                     .background(Color(UIColor.secondarySystemGroupedBackground))
                     .clipShape(Capsule())
                     .shadow(color: Color.black.opacity(0.03), radius: 4, y: 2)
-                    .padding(.top, 8)
+                    .padding(.top, 4)
                     
                     // MARK: - Lista de Tarjetas de Ejercicios
                     if entrenamiento.registros.isEmpty {
@@ -120,6 +140,12 @@ struct EntrenamientoActivoView: View {
                         dismiss()
                     }
                     
+                    Button {
+                        mostrarAjusteFecha = true
+                    } label: {
+                        Label("Cambiar fecha/hora de la sesión", systemImage: "calendar")
+                    }
+                    
                     Divider()
                     
                     Button(role: .destructive) {
@@ -146,6 +172,31 @@ struct EntrenamientoActivoView: View {
         }
         .sheet(isPresented: $mostrarSelectorEjercicios) {
             SelectorEjerciciosSheet(entrenamiento: entrenamiento)
+        }
+        .sheet(isPresented: $mostrarAjusteFecha) {
+            NavigationStack {
+                Form {
+                    Section("Fecha y Hora del Entrenamiento") {
+                        DatePicker(
+                            "Inicio",
+                            selection: $entrenamiento.fechaInicio,
+                            in: ...Date(),
+                            displayedComponents: [.date, .hourAndMinute]
+                        )
+                    }
+                }
+                .navigationTitle("Fecha de la Sesión")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Listo") {
+                            try? modelContext.save()
+                            mostrarAjusteFecha = false
+                        }
+                    }
+                }
+            }
+            .presentationDetents([.fraction(0.35)])
         }
         .confirmationDialog(
             "¿Finalizar entrenamiento?",
@@ -178,7 +229,9 @@ struct EntrenamientoActivoView: View {
     // MARK: - Finalización de Sesión
     private func finalizarEntrenamiento() {
         entrenamiento.completado = true
-        entrenamiento.fechaFin = Date()
+        if entrenamiento.fechaFin == nil {
+            entrenamiento.fechaFin = Date()
+        }
         try? modelContext.save()
         dismiss()
     }
