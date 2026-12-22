@@ -1,7 +1,11 @@
 import SwiftUI
 
 struct MainTabView: View {
-    @State private var seleccionTab: Int = 0
+    @State private var seleccionTab: Int
+    
+    init(tabInicial: Int = 0) {
+        _seleccionTab = State(initialValue: tabInicial)
+    }
     
     var body: some View {
         TabView(selection: $seleccionTab) {

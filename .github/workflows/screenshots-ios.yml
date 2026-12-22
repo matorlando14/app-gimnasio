@@ -1,0 +1,154 @@
+name: Capturar Screenshots iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/screenshots-ios.yml"
+      - "ios/GimnasioApp/Helpers/ScreenshotMode.swift"
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    name: Capturar pantallas en simulador iOS
+    runs-on: macos-15
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar XcodeGen y generar proyecto
+        run: |
+          brew install xcodegen
+          cd ios/GimnasioApp
+          xcodegen generate
+
+      - name: Seleccionar y preparar simulador iPhone Pro
+        run: |
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          data = json.load(sys.stdin)
+          candidates = []
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              nums = [int(n) for n in re.findall(r"\d+", runtime)]
+              ver = tuple(nums[:2]) if nums else (0, 0)
+              for d in devices:
+                  if not d.get("isAvailable"):
+                      continue
+                  name = d.get("name", "")
+                  if "iPhone" not in name:
+                      continue
+                  score = 2 if ("Pro" in name and "Max" not in name) else (1 if "Pro" in name else 0)
+                  candidates.append((ver, score, name, d["udid"]))
+          if not candidates:
+              sys.exit("No available iPhone simulator found")
+          candidates.sort(reverse=True)
+          chosen = candidates[0]
+          print(f"Simulador seleccionado: {chosen[2]} ({chosen[0]}) -> {chosen[3]}", file=sys.stderr)
+          print(chosen[3])
+          ')
+          echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          sleep 3
+          xcrun simctl ui "$SIM_UDID" appearance dark
+          xcrun simctl status_bar "$SIM_UDID" override \
+            --time "9:41" \
+            --dataNetwork wifi \
+            --wifiMode active \
+            --wifiBars 3 \
+            --cellularMode active \
+            --cellularBars 4 \
+            --batteryState charged \
+            --batteryLevel 100
+
+      - name: Compilar Debug (SCREENSHOT_MODE) para simulador
+        working-directory: ios/GimnasioApp
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project GimnasioApp.xcodeproj \
+            -scheme GimnasioApp \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -configuration Debug \
+            -derivedDataPath "$(pwd)/sim-build" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG SCREENSHOT_MODE" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee sim-build.log
+
+      - name: Reportar errores de compilación
+        if: failure()
+        working-directory: ios/GimnasioApp
+        run: |
+          if [ -f sim-build.log ]; then
+            echo "### Primeros errores encontrados" >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            grep -C 3 -i "error:" sim-build.log | head -n 50 >> "$GITHUB_STEP_SUMMARY" || tail -n 50 sim-build.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Subir log de compilación en caso de fallo
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GimnasioApp-screenshots-build-log
+          path: ios/GimnasioApp/sim-build.log
+          retention-days: 7
+
+      - name: Instalar app y capturar 5 pantallas
+        if: success()
+        run: |
+          APP_PATH=$(find ios/GimnasioApp/sim-build -name "GimnasioApp.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "Error: no se encontró GimnasioApp.app"
+            exit 1
+          fi
+          echo "Instalando: $APP_PATH"
+          xcrun simctl install "$SIM_UDID" "$APP_PATH"
+
+          mkdir -p docs/screenshots
+          FIRST=1
+          for SCENE in 01-dashboard 02-entrenamiento-activo 03-progreso-charts 04-historial 05-seleccion-division; do
+            echo "Capturando escena: $SCENE"
+            xcrun simctl terminate "$SIM_UDID" com.matias.gimnasio.GimnasioApp 2>/dev/null || true
+            sleep 1
+            xcrun simctl launch "$SIM_UDID" com.matias.gimnasio.GimnasioApp \
+              -SCREENSHOT_SCENE "$SCENE" \
+              -AppleLanguages "(es)" \
+              -AppleLocale "es_AR"
+            if [ "$FIRST" -eq 1 ]; then
+              sleep 7
+              FIRST=0
+            else
+              sleep 5
+            fi
+            xcrun simctl io "$SIM_UDID" screenshot --type=png "docs/screenshots/${SCENE}.png"
+          done
+          ls -lh docs/screenshots/
+
+      - name: Subir capturas como artefacto
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GimnasioApp-Screenshots
+          path: docs/screenshots/*.png
+          retention-days: 30
+
+      - name: Guardar capturas en el repositorio
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/*.png
+          if git diff --cached --quiet; then
+            echo "Sin cambios en las capturas."
+          else
+            git commit -m "docs: generar capturas reales desde simulador iOS [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

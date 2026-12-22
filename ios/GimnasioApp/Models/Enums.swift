@@ -19,8 +19,8 @@ public enum DivisionMuscular: String, CaseIterable, Identifiable, Codable {
         case .piernasHombros: return "figure.cooldown"
         case .torso: return "figure.arms.open"
         case .pierna: return "figure.run"
-        case .empuje: return "arrow.up.forward.app.fill"
-        case .traccion: return "arrow.down.backward.app.fill"
+        case .empuje: return "arrow.up.forward.circle.fill"
+        case .traccion: return "arrow.down.backward.circle.fill"
         case .fullBody: return "figure.strengthtraining.traditional"
         }
     }
@@ -44,7 +44,7 @@ public enum GrupoMuscular: String, CaseIterable, Identifiable, Codable {
         case .espalda: return "waveform.path.ecg"
         case .piernas: return "figure.walk"
         case .hombros: return "shield.lefthalf.filled"
-        case .biceps: return "bolt.arm.fill"
+        case .biceps: return "dumbbell.fill"
         case .triceps: return "bolt.fill"
         case .core: return "circle.grid.cross.fill"
         case .cuerpoCompleto: return "figure.strengthtraining.traditional"

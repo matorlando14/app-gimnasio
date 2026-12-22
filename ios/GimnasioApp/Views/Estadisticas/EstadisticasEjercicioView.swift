@@ -139,9 +139,13 @@ struct EstadisticasEjercicioView: View {
             }
             .padding(.vertical)
         }
+        .background(Color(UIColor.systemGroupedBackground))
         .navigationTitle(ejercicio.nombre)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: calcularProgresion)
+        .onChange(of: todosLosRegistros.count) { _, _ in
+            calcularProgresion()
+        }
     }
     
     // MARK: - Lógica de Cálculo y Matemática

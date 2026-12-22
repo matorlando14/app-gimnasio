@@ -180,6 +180,7 @@ struct DetalleEntrenamientoView: View {
             }
             .padding(.vertical)
         }
+        .background(Color(UIColor.systemGroupedBackground))
         .navigationTitle("Detalle de Sesión")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

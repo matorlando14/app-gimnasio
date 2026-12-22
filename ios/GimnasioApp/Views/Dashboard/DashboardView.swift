@@ -237,6 +237,7 @@ struct DashboardView: View {
                 }
                 .padding(.vertical, 14)
             }
+            .background(Color(UIColor.systemGroupedBackground))
             .navigationTitle("Gym Tracker")
             .sheet(isPresented: $mostrarSeleccionDivision) {
                 SeleccionDivisionView { nuevaSesion in

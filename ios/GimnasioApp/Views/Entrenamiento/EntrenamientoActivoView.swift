@@ -126,6 +126,7 @@ struct EntrenamientoActivoView: View {
             }
             .scrollDismissesKeyboard(.immediately)
             .conBotonListoTeclado()
+            .background(Color(UIColor.systemGroupedBackground))
             
             // MARK: - Cronómetro Flotante Superpuesto
             CronometroFlotanteView()

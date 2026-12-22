@@ -12,8 +12,10 @@ final class CronometroManager: ObservableObject {
     private var timer: Timer?
     private let notificationID = "gym_descanso_terminado"
     
-    init() {
-        solicitarPermisosNotificaciones()
+    init(solicitarPermisos: Bool = true) {
+        if solicitarPermisos {
+            solicitarPermisosNotificaciones()
+        }
     }
     
     // MARK: - Control del Cronómetro
@@ -113,4 +115,11 @@ final class CronometroManager: ObservableObject {
         let request = UNNotificationRequest(identifier: notificationID, content: content, trigger: trigger)
         UNUserNotificationCenter.current().add(request)
     }
+    
+    #if SCREENSHOT_MODE
+    func configurarDemo(segundosRestantes: Int) {
+        estaCorriendo = true
+        tiempoRestante = segundosRestantes
+    }
+    #endif
 }
