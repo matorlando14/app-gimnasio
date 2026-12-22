@@ -13,7 +13,22 @@ App nativa de iOS para registrar entrenamientos de gimnasio, controlar descansos
 
 ## Capturas
 
-*Pendiente: agregar capturas de pantalla desde el iPhone en `docs/screenshots/`.*
+![GimnasioApp Showcase](docs/screenshots/showcase-linkedin.png)
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-dashboard.png" width="220" alt="Dashboard"><br><sub><b>Dashboard</b></sub></td>
+    <td align="center"><img src="docs/screenshots/02-entrenamiento-activo.png" width="220" alt="Sesión en vivo y cronómetro"><br><sub><b>Sesión en Vivo + Timer</b></sub></td>
+    <td align="center"><img src="docs/screenshots/03-progreso-charts.png" width="220" alt="Gráfico de progresión en Swift Charts"><br><sub><b>Progresión (Swift Charts)</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/04-historial.png" width="220" alt="Historial editable"><br><sub><b>Historial Editable</b></sub></td>
+    <td align="center"><img src="docs/screenshots/05-seleccion-division.png" width="220" alt="Selector de división y clonado de rutina"><br><sub><b>Nueva Rutina / Clonar</b></sub></td>
+    <td></td>
+  </tr>
+</table>
+</div>
 
 ## Estructura del proyecto
 
