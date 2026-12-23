@@ -13,8 +13,6 @@ App nativa de iOS para registrar entrenamientos de gimnasio, controlar descansos
 
 ## Capturas
 
-![GimnasioApp Showcase](docs/screenshots/showcase-linkedin.png)
-
 <div align="center">
 <table>
   <tr>
